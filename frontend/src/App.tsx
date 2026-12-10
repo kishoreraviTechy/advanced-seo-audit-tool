@@ -2,7 +2,7 @@ import {useState, type FormEvent} from "react";
 import {Activity,Search,Globe2,Download,AlertTriangle,CheckCircle2,LoaderCircle,Link2,Sparkles} from "lucide-react";
 type Page={url:string;status:number;title:string;description:string;h1:string[];images:number;images_without_alt:number;canonical:string;word_count:number;score:number;issues:string[]};
 type Report={url:string;pages_crawled:number;average_score:number;pages:Page[];broken_links:{url:string;status:number}[];errors:{url:string;issue:string}[];issue_summary:{issue:string;count:number}[];robots_txt:string;sitemap:string;duration_seconds:number;notice:string};
-const API=import.meta.env.VITE_API_URL||"http://localhost:8000";
+const API_RAW=import.meta.env.VITE_API_URL||"http://localhost:8000";const API=/^https?:\\/\\//i.test(API_RAW)?API_RAW.replace(/\\/+$/,""):`https://${API_RAW.replace(/\\/+$/,"")}`;
 export default function App(){
  const [url,setUrl]=useState("");const [limit,setLimit]=useState(10);const [busy,setBusy]=useState(false);const [error,setError]=useState("");const [data,setData]=useState<Report|null>(null);const [tab,setTab]=useState("Overview");
  async function audit(e:FormEvent){e.preventDefault();setBusy(true);setError("");setData(null);try{const res=await fetch(API+"/api/audit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url,max_pages:limit})});const json=await res.json();if(!res.ok)throw new Error(json.detail||"Audit request failed");setData(json)}catch(err){setError(err instanceof Error?err.message:"Unable to reach the API")}finally{setBusy(false)}}
